@@ -1,100 +1,127 @@
 # asterisk-bridge
 
-Сервисный мост между CRM (SalesMan / контракт «Asterisk API 0.2.6») и Asterisk PBX.
-Реализация PBX-стороны: события Asterisk → CRM, API для CRM (`place_call`, `list`, `list_extra`, `record`).
+Сервис-мост между **Asterisk** и **CRM SalesMan**: превращает звонки в события CRM,
+хранит историю и записи разговоров, позволяет звонить из карточки клиента и направлять
+входящий вызов на нужного оператора по данным CRM.
 
-Полный план — [docs/Development_Plan.md](docs/Development_Plan.md), решения — [docs/adr/](docs/adr/).
-
-## Состояние
-
-Этап **M0 (каркас)**. Готово и проверено локально:
-
-* конфигурация TOML с валидацией (`config.example.toml`);
-* схема SQLite (WAL) из плана §5.2 — `init-db`;
-* CLI: `version`, `check-config`, `init-db`;
-* стенд: `deploy/docker-compose.yml` (Asterisk lab + эмулятор провайдера + mock-CRM + сервис);
-* mock-CRM на stdlib (принимает события, отдаёт `to_ext`, умеет 500 и задержки).
-
-**Стенд в VM** (проверен, рекомендуемый): [docs/VM_SETUP.md](docs/VM_SETUP.md),
-`deploy/docker-compose.vm.yml` — Asterisk с host networking в Ubuntu (Docker Desktop на Windows
-ломает SIP/RTP NAT для локальных софтфонов).
-
-**Единый процесс**: `python tools/run_bridge.py --config config.toml --db var/bridge.db` —
-AMI → mapper → SQLite → outbox → CRM, API поднимается рядом на том же порту из конфига.
-
-**Установка «для чайников»**: [docs/INSTALL_SIMPLE.md](docs/INSTALL_SIMPLE.md).
-**Развёртывание в бою**: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (Asterisk уже существует),
-`config.production.example.toml`.
-**M7 (пилот)**: чек-лист и шаблон транка — [docs/PILOT.md](docs/PILOT.md),
-`deploy/asterisk/lab/pjsip.trunk.example.conf`.
-**M6**: sweeper (зависшие вызовы/каналы, чистка outbox), `/status` с метриками, ежедневный бэкап
-(systemd timer), [docs/RUNBOOK.md](docs/RUNBOOK.md).
-**M5 (переводы)**: blind по `BlindTransfer` и attended по `AttendedTransfer`
-(`call_id_merged_to` не формируется — см. docs/event-mapping.md).
-**M5 (очереди)**: `from_queue` по `QueueCallerJoin`, параллельные этапы ringall.
-**M5 (записи)**: MixMonitor в диалплане, поиск файла по `call_id`, `record_ready` со ссылкой,
-`has_record=1`, отдача через `/record`. Проверено на реальном звонке 101 → 102 (файл 131 КБ).
-**M4**: API для CRM — `/calls/list`, `/calls/list_extra`, `/calls/place_call`, `/record` (WSGI, Basic-auth).
-Запуск только API: `python tools/serve_api.py --config config.toml --db var/bridge.db`.
-**M2**: сохранение вызовов и этапов в SQLite + durable outbox с ретраями (dedupe, backoff, dead-letter).
-**M1**: AMI-клиент, захват событий в JSONL, маппинг дозвона, входящих и внутренних в контракт, Stasis-хук
-`crm_lookup` (CRM → `to_ext` → ARI `continue`). Правила — [docs/event-mapping.md](docs/event-mapping.md).
-
-Стенд проверен: образы собираются, `docker compose up -d` поднимает Asterisk **24.0.0**
-(Debian sid — в bookworm/trixie пакета нет), AMI и ARI доступны, тестовый вызов
-lab → trunk (эмулятор провайдера) доходит и отвечает эхом. Не проверено вручную: регистрация
-софтфона абонента 101 (см. «Стенд»).
-
-## Быстрый старт (без Docker)
-
-```bash
-python -m venv --without-pip .venv
-python -m pip --python ./.venv/Scripts/python.exe install -e . pytest ruff
-
-./.venv/Scripts/python.exe -m pytest tests/unit -q      # 30 тестов
-./.venv/Scripts/python.exe -m ruff check src tests tools
-
-cp config.example.toml config.toml
-./.venv/Scripts/python.exe -m asterisk_bridge check-config --config config.toml
-./.venv/Scripts/python.exe -m asterisk_bridge init-db --db var/bridge.db
-
-# mock-CRM (проверка контракта без Asterisk)
-./.venv/Scripts/python.exe tools/mock_crm.py --port 8099 --log var/events.jsonl --to-ext 101
-curl -s http://127.0.0.1:8099/health
+```
+  телефоны 101/102 ──┐
+  транк провайдера ──┴──►  ASTERISK  ──AMI(события)──►  asterisk-bridge  ──HTTP──►  CRM
+                              ▲                          │   SQLite + outbox
+                              └────ARI (to_ext)──────────┘   записи .wav
 ```
 
-## Стенд
+## Возможности
+
+- **События звонков**: входящие, исходящие, внутренние, очереди (`from_queue`),
+  blind- и attended-переводы, `ANSWER/BUSY/CANCEL/NOANSWER/CONGESTION`.
+- **Записи разговоров**: поиск файла по `call_id`, событие `record_ready` со ссылкой,
+  отдача файла через `/record`.
+- **API для CRM**: история звонков в двух форматах контракта, инициирование вызова,
+  статус сервиса.
+- **Перенаправление входящего**: `Stasis(crm_lookup)` → CRM отвечает `to_ext` → вызов уходит
+  на выбранного оператора.
+- **Надёжная доставка**: outbox с дедупликацией, backoff и dead-letter — события не теряются,
+  если CRM недоступна.
+- **Обслуживание**: sweeper зависших вызовов/каналов, метрики `/status`, ежедневные бэкапы,
+  systemd-юниты.
+
+## Требования
+
+| Компонент | Версия |
+|---|---|
+| Python | 3.11+ (проверено на 3.13/3.14) |
+| Asterisk | 18+ (проверено на 24) |
+| CRM | SalesMan с модулем `asteriskapi` |
+| ОС | Linux (systemd) |
+
+## Быстрый старт
+
+**Вариант 1 — готовый стенд в Docker** (Asterisk + сервис + тестовая CRM):
 
 ```bash
-docker compose -f deploy/docker-compose.yml config -q   # проверка YAML (работает без движка)
-docker compose -f deploy/docker-compose.yml build
-docker compose -f deploy/docker-compose.yml up -d
-docker exec ab-asterisk-lab asterisk -rx "core show uptime"
-docker exec ab-asterisk-lab asterisk -rx "pjsip show endpoints"
+docker compose -f deploy/docker-compose.vm.yml up -d --build
+docker exec ab-asterisk-lab asterisk -rx 'core show uptime'
 ```
 
-Порты lab-АТС: 5060/udp+tcp (SIP), 20000–20100/udp (RTP — 10000–10100 на хосте занят), 5038 (AMI,
-только 127.0.0.1), 8088 (ARI, только 127.0.0.1). Абоненты: `101/101pass`, `102/102pass`
-(MicroSIP/Zoiper: сервер `127.0.0.1:5060`).
-Провайдер-эмулятор — 5062/udp: `_X.` отвечает эхом, `1002` отдаёт BUSY, `1003` — CONGESTION.
+**Вариант 2 — установка на сервер**: пошагово, без знания Asterisk —
+[docs/INSTALL_SIMPLE.md](docs/INSTALL_SIMPLE.md); для администратора —
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-### Если Docker Desktop не стартует
+## Конфигурация
 
-Симптомы: `docker version` → `Internal Server Error ... /_ping`, а Docker Desktop пишет
-`provisioning docker WSL distros: ... context deadline exceeded`. Причина — нездоровый WSL2-бэкенд
-(на этой машине `wsl -l -v` отдаёт `E_ACCESSDENIED`).
+Формат — TOML ([config.example.toml](config.example.toml), боевой пример —
+[config.production.example.toml](config.production.example.toml)).
 
-1. `wsl --shutdown`, затем перезагрузка Windows.
-2. Проверить компоненты `VirtualMachinePlatform` и `Microsoft-Windows-Subsystem-Linux`, выполнить `wsl --update`.
-3. Если не помогло — Docker Desktop → Troubleshoot → Restart (или Reset to factory defaults).
-4. Обходной путь без Docker — Asterisk в VirtualBox VM (план §7.2, вариант B), сервис запускается на хосте.
+| Параметр | Назначение |
+|---|---|
+| `service.listen_host` / `listen_port` | адрес API (по умолчанию `5095`) |
+| `service.public_base_url` | внешний адрес для ссылок на записи |
+| `service.api_auth.user/password` | Basic-auth для CRM |
+| `tenants.<имя>.crm_base_url` | адрес CRM |
+| `tenants.<имя>.crm_key` | ключ CRM (`settings.api_key`) |
+| `tenants.<имя>.events_path` | путь приёмника событий (для SalesMan — `/content/pbx/asteriskapi/events.php`) |
+| `asterisk.ami_*` | доступ к AMI (5038) |
+| `asterisk.ari_*` | доступ к ARI (8088) |
+| `asterisk.recording_root` | каталог записей Asterisk |
+
+Секреты (`config.toml`, `config.vm.toml`) в репозиторий не попадают — см. `.gitignore`.
+
+## API
+
+Все методы требуют Basic-auth (кроме `/health`).
+
+| Метод | Назначение |
+|---|---|
+| `GET /health` | живость сервиса |
+| `GET /status` | счётчики: активные вызовы, outbox, записи |
+| `GET /calls/list` | история, 9 колонок |
+| `GET /calls/list_extra` | история, 13 колонок (использует CRM) |
+| `POST /calls/place_call` | клик-ту-колл: `call_first_num`, `connect_with_num` |
+| `GET /record?file=...` | отдача записи разговора |
+
+## Документация
+
+| Документ | О чём |
+|---|---|
+| [docs/INSTALL_SIMPLE.md](docs/INSTALL_SIMPLE.md) | установка «для чайников», по шагам |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | боевое развёртывание при существующей АТС |
+| [docs/CRM_INTEGRATION.md](docs/CRM_INTEGRATION.md) | настройка SalesMan, попап, клик-ту-колл, грабли |
+| [docs/PILOT.md](docs/PILOT.md) | чек-лист пилота с реальным транком |
+| [docs/RUNBOOK.md](docs/RUNBOOK.md) | эксплуатация и типовые инциденты |
+| [docs/VM_SETUP.md](docs/VM_SETUP.md) | стенд в VirtualBox |
+| [docs/event-mapping.md](docs/event-mapping.md) | соответствие событий Asterisk контракту |
+| [docs/Development_Plan.md](docs/Development_Plan.md) | план разработки и архитектура |
+| [docs/STATUS.md](docs/STATUS.md) | текущее состояние и ограничения |
 
 ## Структура
 
 ```
-src/asterisk_bridge/   config, CLI, storage (schema.sql)
-tests/unit/            конфиг, хранилище, CLI, deploy-файлы
-deploy/                compose, конфиги Asterisk (lab/trunk), Dockerfile сервиса
-tools/                 mock_crm.py, verify_plan_claims.py
-docs/                  план, ADR, спецификация API
+src/asterisk_bridge/   конфиг, AMI/ARI-клиенты, маппинг, хранилище, API
+deploy/                Docker-стенд, конфиги Asterisk, systemd-юниты, бэкап
+tools/                 утилиты: mock-CRM, запуск сервиса, диагностика
+tests/                 автотесты (pytest) и фикстуры реальных событий
+docs/                  документация
 ```
+
+## Тесты
+
+```bash
+python -m pytest tests/unit -q      # 136 тестов
+python -m ruff check src tests tools
+```
+
+## Ограничения
+
+- `call_id_merged_to` не формируется: Asterisk сохраняет Linkedid консультации, поэтому
+  в модели это один вызов (CRM поле не использует).
+- Один экземпляр сервиса обслуживает одну CRM.
+- Записи должны быть доступны сервису локально (или через NFS) — файл читается с диска.
+
+## Статус
+
+Проверено на реальном транке (Plusofon): входящий на DID → очередь → оператор → запись →
+история в CRM с ссылкой на запись. Исходящие ограничены тестовым режимом провайдера.
+Подробности — [docs/STATUS.md](docs/STATUS.md).
+
+Лицензия не задана: проект приватный.
