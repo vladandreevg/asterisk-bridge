@@ -69,6 +69,8 @@ sudo chmod 600 /etc/asterisk-bridge/bridge.toml
 - `[tenants.main] crm_base_url` — адрес вашей CRM;
 - `[tenants.main] crm_key` — ключ CRM (раздел 8);
 - `ami_password`, `ari_password`, `[service.api_auth].password` — свои пароли;
+- `recording_root` — при установке из этой инструкции укажите
+  `/opt/asterisk-bridge/deploy/recordings` (туда пишет Asterisk из Docker);
 - `events_path` — для SalesMan оставьте значение из примера.
 
 Сохранить в nano: `Ctrl+O`, `Enter`, `Ctrl+X`.
