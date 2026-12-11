@@ -1,0 +1,16 @@
+[Unit]
+Description=asterisk-bridge (tenant %i)
+After=network.target docker.service
+
+[Service]
+Type=simple
+User=bridge
+WorkingDirectory=/opt/asterisk-bridge
+ExecStart=/opt/asterisk-bridge/.venv/bin/python tools/run_bridge.py --config /etc/asterisk-bridge/%i.toml --db /var/lib/asterisk-bridge/%i.db --tenant %i
+Restart=always
+RestartSec=3
+StandardOutput=append:/var/log/asterisk-bridge/%i.log
+StandardError=append:/var/log/asterisk-bridge/%i.log
+
+[Install]
+WantedBy=multi-user.target
