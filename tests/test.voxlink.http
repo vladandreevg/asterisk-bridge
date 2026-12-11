@@ -1,0 +1,148 @@
+## Входящий звонок
+
+### поступление входящего вызова на АТС
+
+POST https://crm.voxlink.ru/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "event_type": "call_start",
+  "event": "inbound_start",
+  "direction": "inbound",
+  "did": "74959898533",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "74959898533",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}
+
+### завершение звонка на АТС
+
+POST https://crm.voxlink.ru/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "wait_duration": 8.68096,
+  "talk_duration": 300.50707,
+  "noanswer": 0,
+  "has_record": 1,
+  "event_type": "call_end",
+  "event": "inbound_end",
+  "direction": "inbound",
+  "did": "74959898533",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "74959898533",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_end_time": 1701777676.31765,
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}
+
+### поступление вызова конкретному оператору
+
+POST https://crm.voxlink.ru/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "from_queue": null,
+  "event_type": "dial_start",
+  "event": "inbound_dial_start",
+  "direction": "inbound",
+  "did": "74959898533",
+  "dial_start_time": 1701777373.04317,
+  "dial_id": "1701777367.200947_1",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "746",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}
+
+### оператор ответил на звонок
+
+POST https://crm.voxlink.ru/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "wait_duration": 2.75322,
+  "from_queue": null,
+  "event_type": "dial_answer",
+  "event": "inbound_dial_answer",
+  "direction": "inbound",
+  "did": "74959898533",
+  "dial_status": "ANSWER",
+  "dial_start_time": 1701777373.04317,
+  "dial_id": "1701777367.200947_1",
+  "dial_answer_time": 1701777375.79639,
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "786",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}
+
+### завершение успешного соединения
+
+POST https://crm.voxlink.ru/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "wait_duration": 2.75322,
+  "talk_duration": 300.50707,
+  "from_queue": null,
+  "event_type": "dial_end",
+  "event": "inbound_dial_end",
+  "direction": "inbound",
+  "did": "74959898533",
+  "dial_status": "ANSWER",
+  "dial_start_time": 1701777373.04317,
+  "dial_id": "1701777367.200947_1",
+  "dial_end_time": 1701777676.30346,
+  "dial_answer_time": 1701777375.79639,
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "746",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}
+
+### завершение звонка на АТС
+
+POST https://crm.voxlink.ru/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "wait_duration": 8.68096,
+  "talk_duration": 300.50707,
+  "noanswer": 0,
+  "has_record": 1,
+  "event_type": "call_end",
+  "event": "inbound_end",
+  "direction": "inbound",
+  "did": "74959898533",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "74959898533",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_end_time": 1701777676.31765,
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}

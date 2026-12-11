@@ -1,0 +1,115 @@
+# Стенд asterisk-bridge: две АТС (lab + trunk-эмулятор), mock-CRM и сам сервис.
+# AMI/ARI публикуются только на localhost.
+name: asterisk-bridge-lab
+
+services:
+  asterisk-lab:
+    build:
+      context: ./asterisk
+    image: asterisk-bridge-lab/asterisk:24
+    container_name: ab-asterisk-lab
+    restart: unless-stopped
+    networks:
+      - labnet
+    environment:
+      TZ: Asia/Yekaterinburg
+    ports:
+      - "127.0.0.1:5038:5038"          # AMI — только локально
+      - "127.0.0.1:8088:8088"          # ARI — только локально
+      - "5060:5060/udp"
+      - "5060:5060/tcp"
+      - "20000-20009:20000-20009/udp"  # RTP: узкий диапазон (Docker на Windows капризен к большим)
+    volumes:
+      # Только свои файлы: остальные (asterisk.conf, modules.conf, ...) берутся из пакета.
+      - ./asterisk/lab/pjsip.conf:/etc/asterisk/pjsip.conf:ro
+      - ./asterisk/lab/extensions.conf:/etc/asterisk/extensions.conf:ro
+      - ./asterisk/lab/queues.conf:/etc/asterisk/queues.conf:ro
+      - ./asterisk/lab/manager.conf:/etc/asterisk/manager.conf:ro
+      - ./asterisk/lab/ari.conf:/etc/asterisk/ari.conf:ro
+      - ./asterisk/lab/http.conf:/etc/asterisk/http.conf:ro
+      - ./asterisk/lab/logger.conf:/etc/asterisk/logger.conf:ro
+      - ./asterisk/lab/rtp.conf:/etc/asterisk/rtp.conf:ro
+      - ./recordings:/var/spool/asterisk/monitor
+      - asteriskdata:/var/lib/asterisk   # сохраняем astdb (регистрации телефонов) между пересозданиями
+    healthcheck:
+      test: ["CMD-SHELL", "asterisk -rx 'core show uptime' | grep -qi uptime"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  asterisk-trunk:
+    build:
+      context: ./asterisk
+    image: asterisk-bridge-lab/asterisk:24
+    container_name: ab-asterisk-trunk
+    restart: unless-stopped
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.10
+    environment:
+      TZ: Asia/Yekaterinburg
+    ports:
+      - "5062:5060/udp"                # «провайдер» для lab
+    volumes:
+      - ./asterisk/trunk/pjsip.conf:/etc/asterisk/pjsip.conf:ro
+      - ./asterisk/trunk/extensions.conf:/etc/asterisk/extensions.conf:ro
+      - ./asterisk/trunk/rtp.conf:/etc/asterisk/rtp.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "asterisk -rx 'core show uptime' | grep -qi uptime"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  mock-crm:
+    image: python:3.13-slim
+    container_name: ab-mock-crm
+    restart: unless-stopped
+    networks:
+      - labnet
+    command: ["python", "/app/mock_crm.py", "--port", "8080", "--log", "/data/events.jsonl"]
+    volumes:
+      - ../tools:/app:ro
+      - mockdata:/data
+    ports:
+      - "127.0.0.1:18080:8080"   # 8080 на хосте часто занят
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  bridge:
+    build:
+      context: ..
+      dockerfile: deploy/bridge/Dockerfile
+    image: asterisk-bridge-lab/bridge:0.1.0
+    container_name: ab-bridge
+    networks:
+      - labnet
+    # Пока у сервиса нет демона (M0): контейнер выполняет check-config и завершается.
+    restart: "no"
+    # Пока у сервиса нет долгоживущего процесса (M0): проверяем конфиг и схему БД.
+    command: ["check-config", "--config", "/etc/bridge/config.toml"]
+    depends_on:
+      asterisk-lab:
+        condition: service_healthy
+    volumes:
+      - ./bridge/config.toml:/etc/bridge/config.toml:ro
+      - ./recordings:/var/spool/asterisk/monitor:ro
+      - bridgedata:/var/lib/asterisk-bridge
+
+volumes:
+  recordings:
+  mockdata:
+  bridgedata:
+  asteriskdata:
+
+networks:
+  # Фиксированная подсеть: иначе identify на lab ловит REGISTER телефонов,
+  # приходящий с адреса docker-шлюза, и привязывает его к транку.
+  labnet:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

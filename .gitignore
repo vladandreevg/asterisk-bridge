@@ -1,0 +1,39 @@
+# --- окружение и кэши ---
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.pip-cache/
+.tmp/
+pip-*/
+
+# --- рабочие данные ---
+var/
+devlogs/
+deploy/recordings/
+*.log
+*.db
+*.db-wal
+*.db-shm
+
+# --- секреты: настоящие конфиги не публикуем ---
+config.toml
+config.vm.toml
+config.local.toml
+.env
+
+# --- IDE и ОС ---
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# --- чужие/локальные файлы ---
+tests/*.php
+PhonerLite64/
+about.json
+tmp*/
+
+# --- системное ---
+.DS_Store

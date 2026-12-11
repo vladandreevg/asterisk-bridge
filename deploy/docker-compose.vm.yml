@@ -1,0 +1,46 @@
+# Стенд для VirtualBox VM (Ubuntu): Asterisk с host networking — в Linux он реальный.
+# Запуск: docker compose -f deploy/docker-compose.vm.yml up -d
+name: asterisk-bridge-vm
+
+services:
+  asterisk-lab:
+    build:
+      context: ./asterisk
+    image: asterisk-bridge-lab/asterisk:24
+    container_name: ab-asterisk-lab
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: Asia/Yekaterinburg
+    volumes:
+      - ./asterisk/lab/pjsip.vm.conf:/etc/asterisk/pjsip.conf:ro
+      - ./asterisk/lab/extensions.conf:/etc/asterisk/extensions.conf:ro
+      - ./asterisk/lab/queues.conf:/etc/asterisk/queues.conf:ro
+      - ./asterisk/lab/manager.conf:/etc/asterisk/manager.conf:ro
+      - ./asterisk/lab/ari.conf:/etc/asterisk/ari.conf:ro
+      - ./asterisk/lab/http.conf:/etc/asterisk/http.conf:ro
+      - ./asterisk/lab/logger.conf:/etc/asterisk/logger.conf:ro
+      - ./asterisk/lab/rtp.conf:/etc/asterisk/rtp.conf:ro
+      - ./asterisk/lab/features.conf:/etc/asterisk/features.conf:ro
+      - ./recordings:/var/spool/asterisk/monitor
+      - asteriskdata:/var/lib/asterisk
+    healthcheck:
+      test: ["CMD-SHELL", "asterisk -rx 'core show uptime' | grep -qi uptime"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  mock-crm:
+    image: python:3.13-slim
+    container_name: ab-mock-crm
+    restart: unless-stopped
+    network_mode: host
+    command: ["python", "/app/mock_crm.py", "--port", "18082", "--log", "/data/events.jsonl"]
+    volumes:
+      - ../tools:/app:ro
+      - mockdata:/data
+
+volumes:
+  asteriskdata:
+  mockdata:

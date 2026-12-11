@@ -1,0 +1,11 @@
+.venv/
+.tmp/
+.pip-cache/
+pip-*/
+.git/
+devlogs/
+docs/
+tests/
+__pycache__/
+*.pyc
+*.log

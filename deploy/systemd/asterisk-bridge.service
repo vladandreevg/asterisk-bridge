@@ -1,0 +1,16 @@
+[Unit]
+Description=asterisk-bridge (CRM <-> Asterisk)
+After=network.target docker.service
+
+[Service]
+Type=simple
+User=vboxuser
+WorkingDirectory=/home/vboxuser/asteriskbridge
+ExecStart=/home/vboxuser/asteriskbridge/.venv/bin/python tools/run_bridge.py --config config.vm.toml --db var/bridge.db
+Restart=always
+RestartSec=3
+StandardOutput=append:/home/vboxuser/asteriskbridge/var/bridge.log
+StandardError=append:/home/vboxuser/asteriskbridge/var/bridge.log
+
+[Install]
+WantedBy=multi-user.target

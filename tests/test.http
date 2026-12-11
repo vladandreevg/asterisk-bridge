@@ -1,0 +1,308 @@
+## Входящий звонок
+
+### поступление входящего вызова на АТС
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "event_type": "call_start",
+  "event": "inbound_start",
+  "direction": "inbound",
+  "did": "74959898533",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "74959898533",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}
+
+### поступление вызова конкретному оператору
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "from_queue": null,
+  "event_type": "dial_start",
+  "event": "inbound_dial_start",
+  "direction": "inbound",
+  "did": "74959898533",
+  "dial_start_time": 1701777373.04317,
+  "dial_id": "1701777367.200947_1",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "716",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}
+
+### поступление вызова конкретному оператору
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "from_queue": null,
+  "event_type": "dial_start",
+  "event": "inbound_dial_start",
+  "direction": "inbound",
+  "did": "78003337533",
+  "dial_start_time": 1701777373.04317,
+  "dial_id": "1701777367.200947_1",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "716",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}
+
+### оператор ответил на звонок
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "wait_duration": 2.75322,
+  "from_queue": null,
+  "event_type": "dial_answer",
+  "event": "inbound_dial_answer",
+  "direction": "inbound",
+  "did": "74959898533",
+  "dial_status": "ANSWER",
+  "dial_start_time": 1701777373.04317,
+  "dial_id": "1701777367.200947_1",
+  "dial_answer_time": 1701777375.79639,
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "716",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}
+
+### завершение успешного соединения
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "wait_duration": 2.75322,
+  "talk_duration": 300.50707,
+  "from_queue": null,
+  "event_type": "dial_end",
+  "event": "inbound_dial_end",
+  "direction": "inbound",
+  "did": "74959898533",
+  "dial_status": "ANSWER",
+  "dial_start_time": 1701777373.04317,
+  "dial_id": "1701777367.200947_1",
+  "dial_end_time": 1701777676.30346,
+  "dial_answer_time": 1701777375.79639,
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "716",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}
+
+### завершение звонка на АТС
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "wait_duration": 8.68096,
+  "talk_duration": 300.50707,
+  "noanswer": 0,
+  "has_record": 1,
+  "event_type": "call_end",
+  "event": "inbound_end",
+  "direction": "inbound",
+  "did": "74959898533",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "74959898533",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_end_time": 1701777676.31765,
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}
+
+### получение записи разговора
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "recording_url": "https://pbx.voxlink.ru:5095/record?file=%2F2023%2F12%2F05%2Fexternal-766-89067634683-20231205-145607-1701777367.200947",
+  "event_type": "record_ready",
+  "event": "record_ready",
+  "direction": "inbound",
+  "did": "74959898533",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "716",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}
+
+###
+
+## Исходящий звонок
+
+### при начале исходящего вызова на АТС
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "event_type": "call_start",
+  "event": "outbound_start",
+  "direction": "outbound",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "716",
+  "callee_num": "9361054015",
+  "call_start_time": 1701775954.33858,
+  "call_id": "1701775954.200776",
+  "call_direction": "outbound",
+  "call_cid_num": "716",
+  "call_callee_num": "9361054015"
+}
+
+### при дозвоне до абонента (у абонента звонит телефон)
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "from_queue": null,
+  "event_type": "dial_start",
+  "event": "outbound_dial_start",
+  "direction": "outbound",
+  "dial_start_time": 1701775954.43398,
+  "dial_id": "1701775954.200776_1",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "716",
+  "callee_num": "9361054015",
+  "call_start_time": 1701775954.33858,
+  "call_id": "1701775954.200776",
+  "call_direction": "outbound",
+  "call_cid_num": "716",
+  "call_callee_num": "9361054015"
+}
+
+### в момент ответа абонента на вызов (если ответа нет, этого события не будет)
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "wait_duration": 11.66015,
+  "from_queue": null,
+  "event_type": "dial_answer",
+  "event": "outbound_dial_answer",
+  "direction": "outbound",
+  "dial_status": "ANSWER",
+  "dial_start_time": 1701775954.43398,
+  "dial_id": "1701775954.200776_1",
+  "dial_answer_time": 1701775966.09413,
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "716",
+  "callee_num": "9361054015",
+  "call_start_time": 1701775954.33858,
+  "call_id": "1701775954.200776",
+  "call_direction": "outbound",
+  "call_cid_num": "716",
+  "call_callee_num": "9361054015"
+}
+
+### когда вызов закончился (dial_status = ANSWER значит, что вызов был отвечен)
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "wait_duration": 11.66015,
+  "talk_duration": 25.56055,
+  "from_queue": null,
+  "event_type": "dial_end",
+  "event": "outbound_dial_end",
+  "direction": "outbound",
+  "dial_status": "ANSWER",
+  "dial_start_time": 1701775954.43398,
+  "dial_id": "1701775954.200776_1",
+  "dial_end_time": 1701775991.65468,
+  "dial_answer_time": 1701775966.09413,
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "716",
+  "callee_num": "9361054015",
+  "call_start_time": 1701775954.33858,
+  "call_id": "1701775954.200776",
+  "call_direction": "outbound",
+  "call_cid_num": "716",
+  "call_callee_num": "9361054015"
+}
+
+### завершение исходящего вызова
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "wait_duration": 11.77044,
+  "talk_duration": 25.56055,
+  "noanswer": 0,
+  "has_record": 1,
+  "event_type": "call_end",
+  "event": "outbound_end",
+  "direction": "outbound",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "716",
+  "callee_num": "9361054015",
+  "call_start_time": 1701775954.33858,
+  "call_id": "1701775954.200776",
+  "call_end_time": 1701775991.66958,
+  "call_direction": "outbound",
+  "call_cid_num": "716",
+  "call_callee_num": "9361054015"
+}
+
+### получение записи разговора
+
+POST http://sm2021.crm/content/pbx/asteriskapi/events.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "recording_url": "https://pbx.voxlink.ru:5095/record?file=%2F2023%2F12%2F05%2Fout-89361054015-731-20231205-143234-1701775954.200776",
+  "event_type": "record_ready",
+  "event": "record_ready",
+  "direction": "outbound",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "716",
+  "callee_num": "9361054015",
+  "call_start_time": 1701775954.33858,
+  "call_id": "1701775954.200776",
+  "call_direction": "outbound",
+  "call_cid_num": "716",
+  "call_callee_num": "9361054015"
+}

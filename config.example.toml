@@ -1,0 +1,35 @@
+# Пример конфигурации asterisk-bridge.
+# Скопируйте в config.toml и заполните секреты.
+
+[service]
+# Таймзона, в которой отдаются даты в /calls/list (CRM присылает наивное локальное время).
+timezone = "Asia/Yekaterinburg"
+listen_host = "0.0.0.0"
+listen_port = 5095
+# Публичный адрес для ссылок на записи (recording_url). По умолчанию — http://listen_host:listen_port.
+# public_base_url = "https://pbx.example.com:5095"
+# Бюджет ожидания ответа CRM на inbound_start (сек).
+destination_timeout_sec = 2.5
+
+[service.api_auth]
+# Basic-auth, с которым CRM ходит в /calls/place_call, /calls/list, /record.
+user = "asteriskapi"
+password = "change-me"
+
+# Один тенант = одна CRM. Для второй CRM добавьте [tenants.other] и второй процесс.
+[tenants.main]
+crm_base_url = "http://sm2027.crm"
+crm_key = "change-me"
+# Необязательно: переопределение таймаута для тенанта.
+# destination_timeout_sec = 4.0
+
+[asterisk]
+ami_host = "127.0.0.1"
+ami_port = 5038
+ami_user = "bridge"
+ami_password = "change-me"
+ari_base_url = "http://127.0.0.1:8088"
+ari_user = "bridge"
+ari_password = "change-me"
+# Каталог, куда Asterisk кладёт записи (MixMonitor).
+recording_root = "/var/spool/asterisk/monitor"

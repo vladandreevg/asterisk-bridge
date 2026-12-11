@@ -1,0 +1,17 @@
+POST http://sm2021.crm/content/pbx/asteriskapi/eventsLog.php?crmkey=Jjrxma24ciUQM5etqo7V8qzbaQivzZ
+Content-Type: application/json
+
+{
+  "event_type": "call_start",
+  "event": "inbound_start",
+  "direction": "inbound",
+  "did": "74959898533",
+  "crmkey": "yiWP0MCz86I5ujLTNbcA0DWfFAmiTm",
+  "cid_num": "9067634683",
+  "callee_num": "74959898533",
+  "call_start_time": 1701777367.12962,
+  "call_id": "1701777367.200947",
+  "call_direction": "inbound",
+  "call_cid_num": "9067634683",
+  "call_callee_num": "74959898533"
+}

@@ -1,0 +1,8 @@
+[Unit]
+Description=asterisk-bridge backup (SQLite + recordings)
+
+[Service]
+Type=oneshot
+User=vboxuser
+Environment=ASTERISK_BRIDGE_ROOT=/home/vboxuser/asteriskbridge
+ExecStart=/bin/sh /home/vboxuser/asteriskbridge/deploy/backup.sh

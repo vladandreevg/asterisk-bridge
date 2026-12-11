@@ -1,0 +1,38 @@
+# Боевой конфиг asterisk-bridge. Права: chmod 600, владелец — сервисный пользователь.
+[service]
+timezone = "Asia/Yekaterinburg"
+# Слушаем только localhost: наружу — через reverse proxy с TLS (Caddy/nginx).
+listen_host = "127.0.0.1"
+listen_port = 5095
+destination_timeout_sec = 2.5
+# Публичный адрес API/записей, который увидит CRM и браузер (HTTPS!).
+public_base_url = "https://pbx-bridge.example.com"
+
+[service.api_auth]
+# Basic-auth, с которым CRM ходит в API. Сгенерируйте длинный пароль.
+user = "asteriskapi"
+password = "ЗАМЕНИТЕ_НА_СЛУЧАЙНЫЙ"
+
+[tenants.main]
+# Адрес CRM, куда уходят события (POST /calls/events?crmkey=...).
+crm_base_url = "https://crm.example.com"
+# Ключ идентичности CRM из settings.api_key.
+crm_key = "ЗАМЕНИТЕ_НА_КЛЮЧ_CRM"
+# Путь приёмника событий. Для модуля SalesMan: /content/pbx/asteriskapi/events.php
+# (по умолчанию /calls/events — как в спецификации и в mock-CRM).
+events_path = "/content/pbx/asteriskapi/events.php"
+
+[asterisk]
+# AMI: локально или через приватную сеть/VPN. Публично 5038 не открывать!
+ami_host = "127.0.0.1"
+ami_port = 5038
+ami_user = "bridge"
+ami_password = "ЗАМЕНИТЕ_СЛУЧАЙНЫМ"
+
+# ARI: нужен для Stasis-хука (to_ext).
+ari_base_url = "http://127.0.0.1:8088"
+ari_user = "bridge"
+ari_password = "ЗАМЕНИТЕ_СЛУЧАЙНЫМ"
+
+# Каталог записей Asterisk. Если сервис не на хосте АТС — это точка монтирования NFS/rsync.
+recording_root = "/var/spool/asterisk/monitor"
