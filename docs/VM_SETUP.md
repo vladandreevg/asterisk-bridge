@@ -79,7 +79,7 @@ sudo docker exec ab-asterisk-lab asterisk -rx "pjsip show endpoints"
 ```bash
 cd ~/asteriskbridge
 python3 -m venv .venv && . .venv/bin/activate && pip install -e .
-sudo cp deploy/systemd/asterisk-bridge.service /etc/systemd/system/
+sudo cp deploy/systemd/asterisk-bridge.dev.service /etc/systemd/system/asterisk-bridge.service
 sudo systemctl daemon-reload && sudo systemctl enable --now asterisk-bridge
 systemctl is-active asterisk-bridge      # active
 curl -s http://127.0.0.1:5095/health     # {"status": "ok"}

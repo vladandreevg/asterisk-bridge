@@ -1,7 +1,8 @@
 # Развёртывание в бою (Asterisk уже существует)
 
 > Не разбираетесь в Asterisk? Начните с [INSTALL_SIMPLE.md](INSTALL_SIMPLE.md) —
-> пошаговая инструкция человеческим языком.
+> она подскажет, какая инструкция подходит: [INSTALL_FULL.md](INSTALL_FULL.md)
+> (АТС нет) или [INSTALL_EXISTING_PBX.md](INSTALL_EXISTING_PBX.md) (АТС уже есть).
 
 Документ описывает установку **только сервиса-моста**. Существующую АТС не переписываем:
 в диалплан добавляются три вещи (Stasis-хук, контекст `toext`, `MixMonitor`), всё остальное —
@@ -90,22 +91,26 @@ exten => _X.,1,Dial(PJSIP/${CRM_TO_EXT},30,tT)
 
 ```bash
 sudo useradd -r -m -d /opt/asterisk-bridge bridge
-sudo mkdir -p /opt/asterisk-bridge /var/lib/asterisk-bridge /var/backups/asterisk-bridge
-sudo chown -R bridge:bridge /opt/asterisk-bridge /var/lib/asterisk-bridge
+sudo mkdir -p /opt/asterisk-bridge /etc/asterisk-bridge /var/lib/asterisk-bridge \
+              /var/log/asterisk-bridge /var/backups/asterisk-bridge
+sudo chown -R bridge:bridge /opt/asterisk-bridge /etc/asterisk-bridge \
+              /var/lib/asterisk-bridge /var/log/asterisk-bridge
 
 # код (git/tar) в /opt/asterisk-bridge
 cd /opt/asterisk-bridge
 sudo -u bridge python3 -m venv .venv
 sudo -u bridge .venv/bin/pip install -e .
 
-sudo -u bridge cp config.production.example.toml config.toml
-sudo -u bridge chmod 600 config.toml      # секреты
+sudo -u bridge cp config.production.example.toml /etc/asterisk-bridge/bridge.toml
+sudo -u bridge chmod 600 /etc/asterisk-bridge/bridge.toml   # секреты
 # заполнить: crm_base_url, crm_key, пароли AMI/ARI, public_base_url, recording_root
 
 sudo -u bridge .venv/bin/python -m asterisk_bridge init-db --db /var/lib/asterisk-bridge/bridge.db
 ```
 
-systemd-юнит (поправить пути/пользователя под свою раскладку):
+systemd-юнит рассчитан на `User=bridge`, `/opt/asterisk-bridge` и
+`/etc/asterisk-bridge/bridge.toml`. Если у вас другая раскладка — поправьте `User`,
+`WorkingDirectory` и `ExecStart` в юните перед запуском:
 ```bash
 sudo cp deploy/systemd/asterisk-bridge.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now asterisk-bridge

@@ -44,9 +44,10 @@ docker compose -f deploy/docker-compose.vm.yml up -d --build
 docker exec ab-asterisk-lab asterisk -rx 'core show uptime'
 ```
 
-**Вариант 2 — установка на сервер**: пошагово, без знания Asterisk —
-[docs/INSTALL_SIMPLE.md](docs/INSTALL_SIMPLE.md); для администратора —
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+**Вариант 2 — установка на сервер**: выберите инструкцию —
+[docs/INSTALL_FULL.md](docs/INSTALL_FULL.md) (Asterisk нет, ставим вместе)
+или [docs/INSTALL_EXISTING_PBX.md](docs/INSTALL_EXISTING_PBX.md) (Asterisk уже работает).
+Обе — пошагово; навигация — [docs/INSTALL_SIMPLE.md](docs/INSTALL_SIMPLE.md).
 
 ## Конфигурация
 
@@ -84,7 +85,9 @@ docker exec ab-asterisk-lab asterisk -rx 'core show uptime'
 
 | Документ | О чём |
 |---|---|
-| [docs/INSTALL_SIMPLE.md](docs/INSTALL_SIMPLE.md) | установка «для чайников», по шагам |
+| [docs/INSTALL_SIMPLE.md](docs/INSTALL_SIMPLE.md) | с чего начать: выбор инструкции |
+| [docs/INSTALL_FULL.md](docs/INSTALL_FULL.md) | установка с нуля: Asterisk + сервис |
+| [docs/INSTALL_EXISTING_PBX.md](docs/INSTALL_EXISTING_PBX.md) | интеграция с существующей АТС |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | боевое развёртывание при существующей АТС |
 | [docs/CRM_INTEGRATION.md](docs/CRM_INTEGRATION.md) | настройка SalesMan, попап, клик-ту-колл, грабли |
 | [docs/PILOT.md](docs/PILOT.md) | чек-лист пилота с реальным транком |

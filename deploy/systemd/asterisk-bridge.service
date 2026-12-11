@@ -1,16 +1,22 @@
+# ПРОДОВЫЙ юнит. Если пользователь или пути отличаются — поменяйте 4 строки:
+# User/Group, WorkingDirectory, ExecStart, StandardOutput/StandardError.
+# Для стенда/VM есть готовый deploy/systemd/asterisk-bridge.dev.service.
 [Unit]
 Description=asterisk-bridge (CRM <-> Asterisk)
 After=network.target docker.service
 
 [Service]
 Type=simple
-User=vboxuser
-WorkingDirectory=/home/vboxuser/asteriskbridge
-ExecStart=/home/vboxuser/asteriskbridge/.venv/bin/python tools/run_bridge.py --config config.vm.toml --db var/bridge.db
+User=bridge
+Group=bridge
+WorkingDirectory=/opt/asterisk-bridge
+# необязательный файл окружения (секреты можно держать здесь, а не в юните)
+EnvironmentFile=-/etc/asterisk-bridge/bridge.env
+ExecStart=/opt/asterisk-bridge/.venv/bin/python tools/run_bridge.py --config /etc/asterisk-bridge/bridge.toml --db /var/lib/asterisk-bridge/bridge.db
 Restart=always
 RestartSec=3
-StandardOutput=append:/home/vboxuser/asteriskbridge/var/bridge.log
-StandardError=append:/home/vboxuser/asteriskbridge/var/bridge.log
+StandardOutput=append:/var/log/asterisk-bridge/bridge.log
+StandardError=append:/var/log/asterisk-bridge/bridge.log
 
 [Install]
 WantedBy=multi-user.target
